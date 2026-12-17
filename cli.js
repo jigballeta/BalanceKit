@@ -20,7 +20,7 @@ try {
     '  export <config.json>                             Print the project as a portable export',
     '  mcp                                              Start the MCP server over stdio',
     '  example [name]                                   Print a built-in example, or list them',
-    '  --json                                           Print the full JSON report from check or compare',
+    '  --json                                           Print the full JSON report from check, compare or optimize',
     '  --version                                        Print the version',
     '  --help, -h                                       Print this help',
     '',
@@ -105,6 +105,22 @@ try {
     else{
       console.log(regressions.length+' balance regression'+(regressions.length===1?'':'s')+':')
       for(const {message} of regressions)console.log('FAIL '+message)
+    }
+  }else if(action==='optimize'&&!json){
+    const report=result.report??result.result??result
+    const pass=(result.report??result).pass
+    const search=result.report!==undefined
+    const label=search?node+' '+field:'Surcharge'
+    if(pass){
+      console.log(label+': '+(search?result.value:result.before+' -> '+result.after))
+      console.log('All checks passed.')
+    }else{
+      console.log(label+': no value passed')
+      console.log(search?'Closest value: '+result.value:'Closest surcharge: '+result.after)
+      const failed=require('./scenario').failures(report)
+      for(const {message} of failed)console.log('FAIL '+message)
+      const seeds=result.validation?.failedSeeds
+      if(!failed.length&&seeds?.length)console.log(seeds.length+' of '+result.validation.seeds.length+' validation seeds failed.')
     }
   }else console.log(JSON.stringify(result,null,2))
   if(['check','compare','optimize'].includes(action)&&!(result.report??result).pass) process.exitCode=1

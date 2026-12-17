@@ -3,6 +3,8 @@
 ## Unreleased
 
 - CLI `compare` prints a short summary of new regressions. Scripts that parse the full report should add `--json`.
+- `optimize` now prints a short summary: the node, the field, the value it picked and whether all checks pass. When no value passes, it names the closest value and the checks that still fail. Crystal Quarry configs show the surcharge before and after.
+- **CLI migration:** scripts that parsed the plain `optimize` output should add `--json`. It prints exactly the JSON that plain `optimize` printed before. Exit codes are unchanged.
 
 ## 1.0.3 · Tutorial, replay CSV and editor shortcuts
 
