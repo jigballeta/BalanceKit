@@ -1,5 +1,9 @@
 # Changes
 
+## Unreleased
+
+- CLI `compare` prints a short summary of new regressions. Scripts that parse the full report should add `--json`.
+
 ## 1.0.3 · Tutorial, replay CSV and editor shortcuts
 
 - Save a player's replay as a CSV file from the Crystal Quarry demo. Thanks to @mckaistudio.

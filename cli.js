@@ -20,7 +20,7 @@ try {
     '  export <config.json>                             Print the project as a portable export',
     '  mcp                                              Start the MCP server over stdio',
     '  example [name]                                   Print a built-in example, or list them',
-    '  --json                                           Print the full JSON report from check',
+    '  --json                                           Print the full JSON report from check or compare',
     '  --version                                        Print the version',
     '  --help, -h                                       Print this help',
     '',
@@ -99,6 +99,13 @@ try {
     const failures=require('./scenario').failures(result)
     if(result.pass)console.log('All checks passed.')
     else for(const {message} of failures)console.log('FAIL '+message)
+  }else if(action==='compare'&&!json){
+    const regressions=require('./scenario').failures({checks:result.regressions})
+    if(result.pass)console.log('No balance regressions.')
+    else{
+      console.log(regressions.length+' balance regression'+(regressions.length===1?'':'s')+':')
+      for(const {message} of regressions)console.log('FAIL '+message)
+    }
   }else console.log(JSON.stringify(result,null,2))
   if(['check','compare','optimize'].includes(action)&&!(result.report??result).pass) process.exitCode=1
 } catch(e) { console.error(e.message); process.exitCode=2 }

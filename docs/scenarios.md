@@ -142,7 +142,13 @@ node cli.js compare examples/harbor.json examples/harbor-fixed.json
 node cli.js check examples/harbor-fixed.json
 ```
 
-`compare` uses the **baseline's checks** for both projects and exits `1` only if a previously passing check starts failing. Existing failures are reported but do not block an unrelated change. Reversing the arguments reproduces regressions, while `check` requires all candidate checks to pass, including new ones.
+`compare` uses the **baseline's checks** for both projects and exits `1` only if a previously passing check starts failing. The terminal summary lists only new failures. Existing failures do not block an unrelated change; use the full JSON report to inspect them. Reversing the arguments reproduces regressions, while `check` requires all candidate checks to pass, including new ones.
+
+Scripts that parse the report should explicitly request JSON; its shape and exit codes are unchanged:
+
+```sh
+node cli.js compare examples/harbor.json examples/harbor-fixed.json --json
+```
 
 Use matching seeds and player counts. Keep node IDs stable to pair random streams. If a referenced node was removed, the comparison rejects the incompatible project. Plan a reviewed migration of the baseline rather than silently dropping tests.
 
