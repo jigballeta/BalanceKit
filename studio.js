@@ -60,6 +60,60 @@
     a.click()
     setTimeout(()=>URL.revokeObjectURL(a.href),2000)
   }
+  // A fresh key per page keeps simultaneous editors from overwriting each other.
+  const draftPrefix='balancekit.draft.'
+  const draftKey=draftPrefix+Date.now()+'-'+Math.random().toString(36).slice(2)
+  function syncDraft(){
+    try{
+      if(dirty())localStorage.setItem(draftKey,JSON.stringify({version:1,project:s}))
+      else localStorage.removeItem(draftKey)
+      return true
+    }catch{
+      msg('Browser recovery unavailable. Use Save JSON to keep your work.',true)
+      return false
+    }
+  }
+  function offerDrafts(){
+    try{
+      const keys=Object.keys(localStorage).filter(k=>k.startsWith(draftPrefix)).sort().reverse()
+      if(!keys.length)return
+      dialog('Unsaved scenarios','<p>These copies may include work from other tabs. Restore a copy or close to decide later.</p><div id="drafts"></div>')
+      for(const key of keys){
+        const raw=localStorage.getItem(key)
+        let project
+        try{
+          const data=JSON.parse(raw)
+          if(data.version===1)project=GraphEditor.create(data.project).project
+        }catch{} // A damaged copy can still be discarded.
+        const row=document.createElement('div')
+        const title=document.createElement('p')
+        title.style.overflowWrap='anywhere'
+        title.textContent=project?project.title+' · '+new Date(Number(key.slice(draftPrefix.length).split('-')[0])).toLocaleString():'Damaged or outdated copy. Cannot restore.'
+        row.append(title)
+        const action=(label,apply)=>{
+          const button=document.createElement('button')
+          button.textContent=label
+          button.onclick=()=>{
+            try{
+              if(localStorage.getItem(key)!==raw){el('close').click();offerDrafts();return}
+              if(!apply())return
+              if(localStorage.getItem(key)===raw)localStorage.removeItem(key)
+              row.remove()
+              if(!el('drafts').childElementCount)el('close').click()
+            }catch{msg('Could not update browser recovery.',true)}
+          }
+          row.append(button)
+        }
+        if(project)action('Restore',()=>{
+          open(project)
+          lastSaved=null
+          return syncDraft()
+        })
+        action('Discard',()=>true)
+        el('drafts').append(row)
+      }
+    }catch{msg('Browser recovery unavailable. Use Save JSON to keep your work.',true)}
+  }
   function run(){
     el('delta').textContent=''
     report=null
@@ -73,6 +127,7 @@
       if(!node())selected=s.start
       if(!layoutOnly){report=null;el('delta').textContent=''}
       summarize()
+      syncDraft()
       redraw(keepFields)
       return true
     }catch(e){msg(e.message,true);inspector();return false}
@@ -83,6 +138,7 @@
     history=model
     s=model.project
     lastSaved=JSON.stringify(s)
+    syncDraft()
     selected=s.start
     view='checks'
     player=1
@@ -138,7 +194,7 @@
     }catch(error){warning(error)}
     finally{e.target.value=''}
   }
-  on('saveProject',()=>{save(s,GraphEditor.downloadName(s.title,'scenario'));lastSaved=JSON.stringify(s);msg('Scenario JSON exported')})
+  on('saveProject',()=>{save(s,GraphEditor.downloadName(s.title,'scenario'));lastSaved=JSON.stringify(s);if(syncDraft())msg('Scenario JSON exported')})
   on('engineExport',()=>{
     save(BalanceExchange.encode(s),GraphEditor.downloadName(s.title,'project'),'.balancekit')
     msg('Runtime data exported for Unity, Godot and Roblox. Save JSON separately to keep your editable project.')
@@ -489,4 +545,5 @@
   run()
   switchMode(location.hash!=='#quarry')
   reveal()
+  offerDrafts()
 })()

@@ -36,3 +36,9 @@ The inspector edits numeric fields and routes. Upgrade nodes include Power bonus
 ## Browser verification
 
 With Node 20+ and Playwright installed in a development environment, run `node bundle.js` followed by `node scripts/browser.cjs index.html BalanceKit.html`. Install the Playwright Chromium build or set CHROME_BIN to a Chromium executable. This optional harness exercises both files and checks the narrow layout. The app itself has no dependency on Playwright.
+
+## Recovering unsaved edits
+
+After each valid edit, the editor keeps a recovery copy in this browser for this site or local file. Each open tab writes its own copy. When reopening, choose Restore to work from a copy, Discard to delete it, or close the dialog to decide later. A copy might belong to another open tab. Check the title and time before discarding it. Restoring does not change the scenario on screen in another tab.
+
+Save JSON downloads a file and clears the current editor’s copy. Use Save JSON to keep your work permanently or move it between browsers. Private browsing, storage limits, blocked storage or clearing browser data can prevent recovery.
