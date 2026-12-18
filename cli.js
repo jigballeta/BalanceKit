@@ -61,6 +61,10 @@ try {
   }
   if(!['run','check','compare','optimize','inspect','loot','combat','find','export'].includes(action)||!file)
     throw Error(usage)
+  // check reads one file; anything after it other than --seeds <count> would be ignored.
+  const extra=action==='check'?(args[0]==='--seeds'?args[2]:args[0]):undefined
+  if(extra!==undefined)
+    throw Error(`check doesn't expect "${extra}". Check one file at a time. The only options are --json and --seeds <count>.`)
   const input=read(file)
   const bk=input?.version===1?require('./scenario'):require('./core')
   if(action==='check'&&args.includes('--seeds')){

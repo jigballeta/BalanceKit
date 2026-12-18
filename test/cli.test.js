@@ -203,3 +203,46 @@ test('check --seeds uses the default Quarry seed and does not hide invalid input
     assert.equal(bad.stdout,'')
   }
 })
+
+test('check rejects an extra file instead of ignoring it',()=>{
+  for(const args of [
+    ['check','examples/mill.json','examples/harbor.json'],
+    ['--json','check','examples/mill.json','examples/harbor.json'],
+    ['check','examples/mill.json','examples/harbor.json','--seeds','2'],
+    ['check','examples/mill.json','--seeds','2','examples/harbor.json'],
+  ]){
+    const r=run(args)
+    assert.equal(r.status,2,JSON.stringify(args)+': '+r.stdout)
+    assert.equal(r.stdout,'')
+    assert.match(r.stderr,/"examples\/harbor\.json"/)
+    assert.match(r.stderr,/one file at a time/)
+  }
+})
+
+test('check rejects a mistyped option',()=>{
+  for(const option of ['--sedes','-json','--json=true']){
+    const r=run(['check','examples/mill.json',option,'5'])
+    assert.equal(r.status,2,option+': '+r.stdout)
+    assert.equal(r.stdout,'')
+    assert.match(r.stderr,new RegExp('"'+option+'"'))
+    assert.match(r.stderr,/one file at a time/)
+  }
+})
+
+test('check with one file still works with and without --json and --seeds',()=>{
+  const file='examples/harbor-fixed.json'
+  const text=run(['check',file])
+  assert.equal(text.status,0,text.stderr)
+  assert.match(text.stdout,/All checks passed\./)
+  for(const args of [['check',file,'--json'],['--json','check',file]]){
+    const r=run(args)
+    assert.equal(r.status,0,r.stderr)
+    assert.equal(JSON.parse(r.stdout).pass,true)
+  }
+  const seeds=run(['check',file,'--seeds','3'])
+  assert.equal(seeds.status,0,seeds.stderr)
+  assert.match(seeds.stdout,/3\/3 seeds passed/)
+  const both=run(['check',file,'--seeds','3','--json'])
+  assert.equal(both.status,0,both.stderr)
+  assert.equal(JSON.parse(both.stdout).total,3)
+})
