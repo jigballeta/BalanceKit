@@ -70,16 +70,33 @@ try {
     // Validate the original project and obtain the actual seed (Quarry has a default).
     const first=bk.run(input)
     const startSeed=first.seed??first.config.seed
-    const failedSeeds=first.pass?[]:[startSeed]
-    for(let i=1;i<count;i++){
+    const failedSeeds=[]
+    const byCheck=new Map()
+    const {failures}=require('./scenario')
+    for(let i=0;i<count;i++){
       const seed=(startSeed+i)>>>0
-      if(!bk.run({...input,seed}).pass)failedSeeds.push(seed)
+      const report=i===0?first:bk.run({...input,seed})
+      if(report.pass)continue
+      failedSeeds.push(seed)
+      for(const {check,message} of failures(report)){
+        // Scenario checks retain their input order. Quarry has one check per level.
+        const key=report.checks?report.checks.indexOf(check):check.node
+        const {value,pass,...rule}=check
+        const distance=value==null?Infinity:Math.max((check.min??0)-value,value-(check.max??Infinity))
+        const entry=byCheck.get(key)??{check:rule,count:0,distance:-1}
+        entry.count++
+        if(distance>entry.distance)Object.assign(entry,{distance,worstValue:value,worstSeed:seed,message})
+        byCheck.set(key,entry)
+      }
     }
     const summary={startSeed,total:count,passed:count-failedSeeds.length,failedSeeds,pass:!failedSeeds.length}
+    if(byCheck.size)summary.failedChecks=Array.from(byCheck.values(),({check,count,worstValue,worstSeed})=>({check,count,worstValue,worstSeed}))
     if(json)console.log(JSON.stringify(summary,null,2))
     else{
       console.log(summary.passed+'/'+count+' seeds passed')
       if(failedSeeds.length)console.log('Failed seeds: '+failedSeeds.join(', '))
+      for(const entry of byCheck.values())
+        console.log(entry.count+'/'+count+' failed (worst seed '+entry.worstSeed+'): '+entry.message)
     }
     if(!summary.pass)process.exitCode=1
     return

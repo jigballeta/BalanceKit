@@ -153,7 +153,8 @@ test('check --seeds catches a change that passes only some seeds',t=>{
   const json=run(['--json','check',file,'--seeds','20'])
   assert.equal(json.status,1,json.stderr)
   assert.deepEqual(JSON.parse(json.stdout),{
-    startSeed:42,total:20,passed:14,failedSeeds:[44,46,49,52,54,55],pass:false
+    startSeed:42,total:20,passed:14,failedSeeds:[44,46,49,52,54,55],pass:false,
+    failedChecks:[{check:{node:'ferry',metric:'p90',max:150},count:6,worstValue:150.9173044554808,worstSeed:52}]
   })
 })
 
@@ -182,7 +183,11 @@ test('check --seeds accepts the boundaries and wraps 32-bit seeds',t=>{
   const failed=run(['check',file,'--seeds','2','--json'])
   assert.equal(failed.status,1,failed.stderr)
   assert.deepEqual(JSON.parse(failed.stdout),{
-    startSeed:4294967295,total:2,passed:0,failedSeeds:[4294967295,0],pass:false
+    startSeed:4294967295,total:2,passed:0,failedSeeds:[4294967295,0],pass:false,
+    failedChecks:[
+      {check:{node:'bench',metric:'p90',max:45},count:2,worstValue:60,worstSeed:4294967295},
+      {check:{metric:'p90',max:90},count:2,worstValue:105,worstSeed:4294967295}
+    ]
   })
 })
 
@@ -202,4 +207,20 @@ test('check --seeds uses the default Quarry seed and does not hide invalid input
     assert.equal(bad.status,2,bad.stdout)
     assert.equal(bad.stdout,'')
   }
+})
+
+test('check --seeds finds the lowest minimum failure and reports Quarry levels',t=>{
+  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'balancekit-'))
+  t.after(()=>fs.rmSync(tmp,{recursive:true,force:true}))
+  const file=path.join(tmp,'reef.json')
+  const checks=[{node:'reef',metric:'success',min:0.8}]
+  fs.writeFileSync(file,JSON.stringify({...require('../examples/harbor.json'),checks}))
+  const result=run(['check',file,'--seeds','20','--json'])
+  assert.equal(result.status,1,result.stderr)
+  assert.deepEqual(JSON.parse(result.stdout).failedChecks,[
+    {check:checks[0],count:20,worstValue:0.703,worstSeed:44}
+  ])
+  const quarry=run(['check','examples/quarry.json','--seeds','2'])
+  assert.equal(quarry.status,1,quarry.stderr)
+  assert.match(quarry.stdout,/2\/2 failed \(worst seed 43\): Level 8 P90 time is/)
 })
