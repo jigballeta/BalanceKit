@@ -186,6 +186,17 @@ node cli.js check examples/tuned.json --seeds 20
 
 The text summary shows the number of passing seeds (for example, `20/20 seeds passed`) and lists any failed seeds. JSON mode returns `startSeed`, `total`, `passed`, `failedSeeds` and `pass`. Exit 0 means all seeds passed, exit 1 means at least one failed, and exit 2 signals an invalid count or input. Without `--seeds`, check retains its single-seed output and behavior.
 
+Run `node cli.js check examples/harbor.json --seeds 5` to see which limits failed:
+
+```text
+0/5 seeds passed
+Failed seeds: 42, 43, 44, 45, 46
+5/5 failed (worst seed 46): ferry P90 time is 4m 18.8s, above the limit of 2m 30s.
+5/5 failed (worst seed 46): Project P90 time is 8m 21.3s, above the limit of 7m 50s.
+```
+
+On failure, JSON also includes `failedChecks`. Each entry has the original `check`, a failure `count`, the `worstValue` and its `worstSeed`. The largest distance beyond either bound wins. Missing samples take precedence and ties use the first seed. Quarry reports one P90 check per failing level.
+
 For example, change the ferry cost in a copy of Harbor to 720. Seed 42 passes, but 14 of seeds 42–61 pass. A multi-seed check helps detect a fragile tune; it does not guarantee real-world player outcomes.
 
 ## Construct a project
