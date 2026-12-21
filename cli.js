@@ -33,21 +33,21 @@ try {
   if(action==='--version'){console.log(require('./package.json').version);process.exit(0)}
   // MCP Registry clients start the package's default command.
   if(action==='mcp')return require('./mcp')
-    const read=path=>{
-      let buf
-      try{buf=require('node:fs').readFileSync(path)}
-      catch(e){
-        if(e.code==='ENOENT')throw Error(`Can't find ${path}`)
-        throw e
-      }
-      const isUtf16Le=buf.length>=2&&buf[0]===0xff&&buf[1]===0xfe
-      const text=buf.toString(isUtf16Le?'utf16le':'utf8').replace(/^\uFEFF/,'')
-      try{return JSON.parse(text)}
-      catch(e){
-        if(e instanceof SyntaxError)throw Error(`${path}: ${e.message}`)
-        throw e
-      }
+  const read=path=>{
+    let buf
+    try{buf=require('node:fs').readFileSync(path)}
+    catch(e){
+      if(e.code==='ENOENT')throw Error(`Can't find ${path}`)
+      throw e
     }
+    const isUtf16Le=buf.length>=2&&buf[0]===0xff&&buf[1]===0xfe
+    const text=buf.toString(isUtf16Le?'utf16le':'utf8').replace(/^\uFEFF/,'')
+    try{return JSON.parse(text)}
+    catch(e){
+      if(e instanceof SyntaxError)throw Error(`${path}: ${e.message}`)
+      throw e
+    }
+  }
   if(action==='example'){
     const fs=require('node:fs'),path=require('node:path')
     const dir=path.join(__dirname,'examples')
