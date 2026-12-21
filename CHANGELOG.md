@@ -1,5 +1,17 @@
 # Changes
 
+## 1.0.4 · Multi-seed checks, combat upgrades and draft recovery
+
+- Check a scenario across up to 200 random seeds with `check --seeds 20`, so a fix that only passes by luck shows up. Thanks to @piyushh62. When seeds fail, the output now lists each failing check with its worst value and seed, also thanks to @piyushh62.
+- Let upgrades make players stronger in combat with an upgrade node's optional `powerBonus`. Try it in `examples/combat-upgrade.json`. Thanks to @piyushh62. The Unity, Godot and Roblox integrations don't apply the bonus yet.
+- Get unsaved editor work back after a reload or crash. The editor offers to restore or discard it. Thanks to @piyushh62.
+- Read scenario files saved by Windows PowerShell, which uses UTF-16. Thanks to @TEJAS-KATKAR.
+- Copy a GitHub Actions workflow that runs `check` or `compare`, with the exit codes explained, from [docs/scenarios.md](docs/scenarios.md). Thanks to @TEJAS-KATKAR.
+- See how a short offline cap delays the next upgrade in `examples/overnight.json`. Thanks to @atom2558.
+- Load all seven built-in examples, including gacha, roguelite and tutorial, through the MCP tool `get_example`. Thanks to @ved079.
+- `check` now stops with an error when given an extra file or an unknown option, instead of ignoring it. Thanks to @pkray2012.
+- `compare` and `optimize` now print a short summary, thanks to @atom2558 and @anshdadhich. **If a script reads their output, add `--json`** to get the full JSON report as before.
+
 ## Unreleased
 
 - CLI `compare` prints a short summary of new regressions. Scripts that parse the full report should add `--json`.
