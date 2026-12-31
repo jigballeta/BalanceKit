@@ -57,3 +57,16 @@ test('replay export has a labelled native button and click handler',()=>{
   assert.match(html,/<button type="button" id="replayCsv">Download player replay CSV<\/button>/)
   assert.ok(src.includes("$('replayCsv').onclick=downloadReplay"))
 })
+
+test('scenario CSV preserves the selected route, balances and exact total',()=>{
+  const scenario=require('../examples/harbor.json')
+  const trace=require('../scenario').inspect(scenario,47)
+  const csv=require('../editor').replayCsv(scenario,trace)
+  const [header,...rows]=csv.trimEnd().split(/\r?\n/)
+  assert.equal(header,'Node,Result,Time (seconds),Elapsed (seconds),Shells,Glass')
+  assert.deepEqual(rows.map(row=>row.split(',')),trace.events.map(e=>[
+    e.id,e.reason||(e.success?'Complete':'Failed'),String(e.seconds),String(e.elapsed),
+    String(e.wallet.Shells),String(e.wallet.Glass)
+  ]))
+  assert.equal(Number(rows.at(-1).split(',')[3]),trace.elapsed)
+})

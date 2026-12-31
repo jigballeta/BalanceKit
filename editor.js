@@ -52,6 +52,15 @@
       default:throw Error('Unknown type')
     }
   }
+  function replayCsv(s,trace){
+    // Scenario validation restricts node and currency names to CSV-safe text.
+    const currencies=s.currencies.map(c=>c.name)
+    const rows=[['Node','Result','Time (seconds)','Elapsed (seconds)',...currencies]]
+    for(const e of trace.events){
+      rows.push([e.id,e.reason||(e.success?'Complete':'Failed'),e.seconds,e.elapsed,...currencies.map(k=>e.wallet[k])])
+    }
+    return rows.map(row=>row.join(',')).join('\r\n')+'\r\n'
+  }
   function downloadName(title,fallback,suffix=''){
     const slug=String(title||'').toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')
     return slug?slug+suffix:fallback
@@ -127,7 +136,7 @@
     if(key==='y')return 'redo'
     return null
   }
-  const api={create,layout,template,historyShortcut,downloadName}
+  const api={create,layout,template,historyShortcut,downloadName,replayCsv}
   if(typeof module!=='undefined')module.exports=api
   else root.GraphEditor=api
 })(globalThis)

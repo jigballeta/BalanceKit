@@ -54,9 +54,12 @@
   }
   const summarize=()=>msg(report?num(report.players)+' players   /   '+pct(report.completion)+' finished   /   Median '+sec(report.finish?.p50)+'   /   '+report.checks.filter(c=>!c.pass).length+' failed checks':'Edited · Run scenario to refresh results')
   function save(value,name,extension='.json'){
+    download(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}),name+extension)
+  }
+  function download(blob,filename){
     const a=document.createElement('a')
-    a.href=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}))
-    a.download=name+extension
+    a.href=URL.createObjectURL(blob)
+    a.download=filename
     a.click()
     setTimeout(()=>URL.revokeObjectURL(a.href),2000)
   }
@@ -452,10 +455,14 @@
     if(view==='players'){
       player=Math.min(player,s.players)
       const trace=sim.inspect(s,player)
-      output.innerHTML='<div class="tools">'+numeric('traceId','Player ',player)+'<span>'+esc(trace.profile)+' · '+trace.outcome+' · '+sec(trace.elapsed)+'</span><button id="findPlayer">Find player</button></div>'+
+      output.innerHTML='<div class="tools">'+numeric('traceId','Player ',player)+'<span>'+esc(trace.profile)+' · '+trace.outcome+' · '+sec(trace.elapsed)+'</span><button id="findPlayer">Find player</button><button id="saveReplay">Download replay CSV</button></div>'+
         table(['Node','Result','Time','Elapsed','Balances'],trace.events.map(e=>[jump(e.id),e.reason||(e.success?'Complete':'Failed'),sec(e.seconds),sec(e.elapsed),Object.entries(e.wallet).map(([k,v])=>num(v)+' '+esc(k)).join(' / ')]))+
         traceDetails(trace)+'<details><summary>All profiles</summary>'+table(['Profile','Players','Finished','Median'],report.profiles.map(p=>[esc(p.name),p.players,p.finished,sec(p.finish?.p50)]))+'</details>'
       on('findPlayer',findReplay)
+      on('saveReplay',()=>{
+        const name=GraphEditor.downloadName(s.title,'scenario')+'-player-'+player+'-replay.csv'
+        download(new Blob([GraphEditor.replayCsv(s,trace)],{type:'text/csv;charset=utf-8'}),name)
+      })
       el('traceId').onchange=e=>{player=Math.max(1,Math.floor(+e.target.value)||1);showResults()}
     }
     if(view==='detail'){
