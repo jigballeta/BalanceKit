@@ -7,7 +7,7 @@ The editor opens with the ferry selected. The inspector plots visit counts again
 ## Repair Tideglass Harbor
 
 1. Start with the ferry selected. The two failed P90 checks identify a long delay at the ferry and across the whole project. Click any scope name to focus its node.
-2. Open Players and enter 47. Look at how much that player earns before reaching the ferry. Check the reef node in Node report for the chance of taking each route. Solid lines show the normal path and dashed lines follow a loss.
+2. Open Players and enter 47. Choose **Download replay CSV** to save one row per visited node with its result, time and elapsed time in seconds, and each currency balance at full precision. Look at how much that player earns before reaching the ferry. Check the reef node in Node report for the chance of taking each route. Solid lines show the normal path and dashed lines follow a loss.
 3. Choose **Fix it** to open Optimize for the ferry. The default grid proposes 690. To reproduce the CLI example, change the grid. Pick cost, minimum 600, maximum 1150 and 12 steps. Choose Search. Review the proposal before applying it. The candidate of 700 passes both checks.
 4. Use Undo then Run scenario to reproduce the failure. Redo and run again. Export report includes the input and cohort results. Use Save JSON for a project you can import or run from the CLI.
 

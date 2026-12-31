@@ -66,6 +66,22 @@ async function replayKeyboard(browser,filename,mobile){
   page.setDefaultTimeout(4000)
   try{
     await page.goto(pathToFileURL(path.resolve(filename)).href)
+    await page.locator('[data-view="players"]').click()
+    await page.locator('#traceId').fill('47')
+    await page.keyboard.press('Tab')
+    await page.locator('#findPlayer').focus()
+    await page.keyboard.press('Tab')
+    assert.ok(await page.locator('#saveReplay').evaluate(b=>{
+      const r=b.getBoundingClientRect()
+      return document.activeElement===b&&r.left>=0&&r.right<=innerWidth
+    }))
+    const pendingCsv=page.waitForEvent('download')
+    await page.keyboard.press('Enter')
+    const csv=await pendingCsv
+    assert.equal(csv.suggestedFilename(),'tideglass-harbor-player-47-replay.csv')
+    const harbor=require('../examples/harbor.json')
+    const trace=require('../scenario').inspect(harbor,47)
+    assert.equal(fs.readFileSync(await csv.path(),'utf8'),require('../editor').replayCsv(harbor,trace))
     await page.locator('#classicMode').click()
     await page.locator('[data-tab="replay"]').click()
     const button=page.getByRole('button',{name:'Download player replay CSV'})
